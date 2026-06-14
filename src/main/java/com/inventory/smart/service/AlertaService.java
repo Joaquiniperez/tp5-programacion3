@@ -29,8 +29,8 @@ public interface AlertaService {
      * Evalúa el nivel de alerta para un producto basado en su stock actual
      * y los umbrales configurados.
      * <ul>
-     *   <li>stockActual &le; stockCritico → {@link NivelAlerta#CRITICO}</li>
-     *   <li>stockActual &lt; stockMinimo → {@link NivelAlerta#BAJO}</li>
+     *   <li>stockActual &lt; stockCritico → {@link NivelAlerta#CRITICO}</li>
+     *   <li>stockCritico &le; stockActual &lt; stockMinimo → {@link NivelAlerta#BAJO}</li>
      *   <li>en caso contrario → {@link NivelAlerta#NORMAL}</li>
      * </ul>
      *
