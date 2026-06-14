@@ -12,6 +12,8 @@ package com.inventory.smart.exception;
  */
 public class ResourceNotFoundException extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     /** Nombre del recurso (ej: "Producto", "Categoria"). */
     private final String resourceName;
 

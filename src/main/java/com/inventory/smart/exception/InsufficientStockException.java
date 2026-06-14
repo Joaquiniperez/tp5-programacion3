@@ -12,6 +12,8 @@ package com.inventory.smart.exception;
  */
 public class InsufficientStockException extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     /** Identificador del producto involucrado. */
     private final Long productoId;
 

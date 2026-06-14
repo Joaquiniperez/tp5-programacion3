@@ -35,10 +35,10 @@ public abstract class GenericInMemoryRepository<T, ID> implements IGenericReposi
     private static final Logger log = LoggerFactory.getLogger(GenericInMemoryRepository.class);
 
     /** Mapa concurrente que almacena las entidades, con complejidad O(1) para get/put. */
-    protected final ConcurrentHashMap<ID, T> store = new ConcurrentHashMap<>();
+    protected final ConcurrentHashMap<ID, T> dataStore = new ConcurrentHashMap<>();
 
     /** Generador atómico de identificadores numéricos secuenciales. */
-    protected final AtomicLong nextId = new AtomicLong(1);
+    protected final AtomicLong idGenerator = new AtomicLong(1);
 
     /**
      * Extrae el identificador de una entidad.
@@ -88,7 +88,7 @@ public abstract class GenericInMemoryRepository<T, ID> implements IGenericReposi
      */
     @Override
     public List<T> findAll() {
-        return new ArrayList<>(store.values());
+        return new ArrayList<>(dataStore.values());
     }
 
     /**
@@ -99,7 +99,7 @@ public abstract class GenericInMemoryRepository<T, ID> implements IGenericReposi
      */
     @Override
     public Optional<T> findById(ID id) {
-        return Optional.ofNullable(store.get(id));
+        return Optional.ofNullable(dataStore.get(id));
     }
 
     /**
@@ -113,10 +113,10 @@ public abstract class GenericInMemoryRepository<T, ID> implements IGenericReposi
     public T save(T entity) {
         ID id = extractId(entity);
         if (id == null) {
-            id = toId(nextId.getAndIncrement());
+            id = toId(idGenerator.getAndIncrement());
             entity = withId(entity, id);
         }
-        store.put(id, entity);
+        dataStore.put(id, entity);
         log.debug("Entidad guardada: id={}, tipo={}", id, entity.getClass().getSimpleName());
         return entity;
     }
@@ -131,7 +131,7 @@ public abstract class GenericInMemoryRepository<T, ID> implements IGenericReposi
      */
     @Override
     public void deleteById(ID id) {
-        T removed = store.remove(id);
+        T removed = dataStore.remove(id);
         if (removed == null) {
             throw new ResourceNotFoundException("Entidad", id);
         }
@@ -146,7 +146,7 @@ public abstract class GenericInMemoryRepository<T, ID> implements IGenericReposi
      */
     @Override
     public boolean existsById(ID id) {
-        return store.containsKey(id);
+        return dataStore.containsKey(id);
     }
 
     /**
@@ -157,6 +157,6 @@ public abstract class GenericInMemoryRepository<T, ID> implements IGenericReposi
      */
     @Override
     public long count() {
-        return store.size();
+        return dataStore.size();
     }
 }

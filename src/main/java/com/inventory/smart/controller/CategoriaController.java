@@ -151,7 +151,7 @@ public class CategoriaController {
     @Operation(summary = "Eliminar categoría", description = "Elimina una categoría del sistema. No se permite si tiene productos asociados")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Categoría eliminada"),
-            @ApiResponse(responseCode = "400", description = "La categoría tiene productos asociados"),
+            @ApiResponse(responseCode = "409", description = "La categoría tiene productos asociados"),
             @ApiResponse(responseCode = "404", description = "Categoría no encontrada")
     })
     public ResponseEntity<Void> delete(

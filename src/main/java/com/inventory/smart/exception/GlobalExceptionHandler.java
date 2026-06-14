@@ -1,6 +1,5 @@
 package com.inventory.smart.exception;
 
-import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -22,7 +21,7 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>{@link ResourceNotFoundException} → 404 Not Found</li>
  *   <li>{@link InsufficientStockException} → 409 Conflict</li>
- *   <li>{@link BusinessRuleException} → 400 Bad Request</li>
+ *   <li>{@link BusinessRuleException} → 409 Conflict</li>
  *   <li>{@link MethodArgumentNotValidException} → 400 Bad Request (errores de validación)</li>
  *   <li>Cualquier otra excepción → 500 Internal Server Error</li>
  * </ul>
@@ -76,23 +75,23 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Maneja {@link BusinessRuleException} retornando HTTP 400 Bad Request.
+     * Maneja {@link BusinessRuleException} retornando HTTP 409 Conflict.
      *
      * @param ex      la excepción capturada
      * @param request la petición web actual
-     * @return respuesta con estado 400 y descripción de la regla violada
+     * @return respuesta con estado 409 y descripción de la regla violada
      */
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ErrorResponse> handleBusinessRule(BusinessRuleException ex,
                                                              WebRequest request) {
         log.warn("Regla de negocio violada: {}", ex.getMessage());
         ErrorResponse error = ErrorResponse.of(
-                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.CONFLICT.value(),
                 "Regla de negocio violada",
                 ex.getMessage(),
                 extractPath(request)
         );
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     /**

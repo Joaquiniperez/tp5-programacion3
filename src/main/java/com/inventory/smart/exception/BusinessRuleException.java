@@ -3,7 +3,7 @@ package com.inventory.smart.exception;
 /**
  * Excepción lanzada cuando se viola una regla de negocio del sistema.
  * <p>
- * Se utiliza para retornar respuestas HTTP 400 (Bad Request). Cubre escenarios como:
+ * Se utiliza para retornar respuestas HTTP 409 (Conflict). Cubre escenarios como:
  * <ul>
  *   <li>Intentar eliminar una categoría que tiene productos asociados</li>
  *   <li>Intentar duplicar un recurso que debe ser único</li>
@@ -15,6 +15,8 @@ package com.inventory.smart.exception;
  * @since 1.0
  */
 public class BusinessRuleException extends RuntimeException {
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * Construye la excepción con un mensaje descriptivo de la regla violada.

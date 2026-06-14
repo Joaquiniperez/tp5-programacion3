@@ -2,6 +2,7 @@ package com.inventory.smart.service;
 
 import com.inventory.smart.dto.ProductoRequest;
 import com.inventory.smart.dto.ProductoResponse;
+import com.inventory.smart.exception.BusinessRuleException;
 import com.inventory.smart.exception.ResourceNotFoundException;
 import com.inventory.smart.model.Categoria;
 import com.inventory.smart.model.Producto;
@@ -193,6 +194,9 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public List<ProductoResponse> buscarPorNombre(String query) {
         log.debug("buscarPorNombre: query='{}'", query);
+        if (query == null || query.isBlank()) {
+            throw new BusinessRuleException("El texto de busqueda no puede estar vacio");
+        }
         return productoRepository.buscarPorNombre(query)
                 .stream()
                 .map(this::toResponse)
