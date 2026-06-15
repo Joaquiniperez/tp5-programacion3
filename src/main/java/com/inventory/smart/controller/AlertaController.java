@@ -1,6 +1,7 @@
 package com.inventory.smart.controller;
 
 import com.inventory.smart.dto.AlertaStockResponse;
+import com.inventory.smart.dto.PerformanceReportResponse;
 import com.inventory.smart.service.AlertaService;
 import com.inventory.smart.service.PerformanceReportService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Controlador REST para el monitoreo de alertas de stock y reportes administrativos.
@@ -86,9 +86,9 @@ public class AlertaController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Reporte generado exitosamente")
     })
-    public ResponseEntity<Map<String, Object>> performanceReport() {
+    public ResponseEntity<PerformanceReportResponse> performanceReport() {
         log.debug("GET /api/admin/performance-report");
-        Map<String, Object> reporte = performanceReportService.generarReporte();
+        PerformanceReportResponse reporte = performanceReportService.generarReporte();
         return ResponseEntity.ok(reporte);
     }
 }

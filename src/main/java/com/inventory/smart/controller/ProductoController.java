@@ -186,7 +186,8 @@ public class ProductoController {
     @GetMapping("/buscar")
     @Operation(summary = "Buscar productos por nombre", description = "Busca productos cuyo nombre contenga el texto indicado (case-insensitive)")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Resultados de la búsqueda")
+            @ApiResponse(responseCode = "200", description = "Resultados de la búsqueda"),
+            @ApiResponse(responseCode = "400", description = "Texto de búsqueda vacío")
     })
     public ResponseEntity<List<ProductoResponse>> buscarPorNombre(
             @Parameter(description = "Texto de búsqueda", required = true)

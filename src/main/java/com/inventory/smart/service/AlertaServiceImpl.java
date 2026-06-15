@@ -2,27 +2,20 @@ package com.inventory.smart.service;
 
 import com.inventory.smart.config.StockConfig;
 import com.inventory.smart.dto.AlertaStockResponse;
-import com.inventory.smart.model.Categoria;
 import com.inventory.smart.model.NivelAlerta;
-import com.inventory.smart.model.Producto;
-import com.inventory.smart.repository.CategoriaRepository;
 import com.inventory.smart.repository.ProductoRepository;
+import com.inventory.smart.strategy.StockAlertStrategy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
- * Implementación del servicio de detección de alertas de stock.
- * <p>
- * Utiliza los umbrales definidos en {@link StockConfig} para evaluar el nivel
- * de stock de cada producto. Filtra aquellos con stock por debajo del mínimo
- * y emite una {@link AlertaStockResponse} con el nivel correspondiente.
- * </p>
+ * Detects stock alerts by delegating level classification to ordered strategies.
  *
- * @author Docente de Programación III
+ * @author Docente de Programacion III
+ * @author Valentina Perez
  * @since 1.0
  */
 @Service
@@ -30,79 +23,54 @@ public class AlertaServiceImpl implements AlertaService {
 
     private static final Logger log = LoggerFactory.getLogger(AlertaServiceImpl.class);
 
-    /** Repositorio de productos. */
     private final ProductoRepository productoRepository;
-
-    /** Repositorio de categorías (para obtener nombre de producto en la alerta). */
-    private final CategoriaRepository categoriaRepository;
-
-    /** Configuración de umbrales de stock. */
     private final StockConfig stockConfig;
+    private final List<StockAlertStrategy> strategies;
 
     /**
-     * Inyección por constructor de las dependencias del servicio.
+     * Creates the alert service.
      *
-     * @param productoRepository  repositorio de productos
-     * @param categoriaRepository repositorio de categorías
-     * @param stockConfig         configuración de umbrales de stock
+     * @param productoRepository product repository
+     * @param stockConfig stock thresholds
+     * @param strategies ordered classification strategies
      */
     public AlertaServiceImpl(ProductoRepository productoRepository,
-                             CategoriaRepository categoriaRepository,
-                             StockConfig stockConfig) {
+                             StockConfig stockConfig,
+                             List<StockAlertStrategy> strategies) {
         this.productoRepository = productoRepository;
-        this.categoriaRepository = categoriaRepository;
         this.stockConfig = stockConfig;
+        this.strategies = List.copyOf(strategies);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Recorre todos los productos y filtra aquellos cuyo stock es menor
-     * al umbral mínimo ({@code stockConfig.getMinimo()}). Para cada uno,
-     * evalúa el nivel (BAJO o CRITICO) y construye la respuesta.
-     * </p>
-     */
+    /** {@inheritDoc} */
     @Override
     public List<AlertaStockResponse> detectarStockBajo() {
-        log.debug("detectarStockBajo: umbral mínimo={}, umbral crítico={}",
-                stockConfig.getMinimo(), stockConfig.getCritico());
-
         int minimo = stockConfig.getMinimo();
         int critico = stockConfig.getCritico();
-
-        List<AlertaStockResponse> alertas = productoRepository.findAll().stream()
-                .filter(p -> p.getStock() < minimo)
-                .map(p -> {
-                    NivelAlerta nivel = evaluarNivelStock(p.getStock(), minimo, critico);
-                    return AlertaStockResponse.of(
-                            p.getId(),
-                            p.getNombre(),
-                            p.getStock(),
-                            minimo,
-                            nivel
-                    );
-                })
-                .collect(Collectors.toList());
-
-        log.info("Stock bajo detectado: {} producto(s) por debajo del mínimo", alertas.size());
-        return alertas;
+        List<AlertaStockResponse> alerts = productoRepository.findAll().stream()
+                .filter(producto -> producto.getStock() < minimo)
+                .map(producto -> AlertaStockResponse.of(
+                        producto.getId(),
+                        producto.getNombre(),
+                        producto.getStock(),
+                        minimo,
+                        evaluarNivelStock(producto.getStock(), minimo, critico)))
+                .toList();
+        log.info("Stock bajo detectado: {} producto(s)", alerts.size());
+        return alerts;
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * La evaluación sigue una jerarquía: primero se verifica el nivel crítico,
-     * luego el nivel bajo, y por defecto se asume NORMAL.
-     * </p>
-     */
+    /** {@inheritDoc} */
     @Override
     public NivelAlerta evaluarNivelStock(int stockActual, int stockMinimo, int stockCritico) {
-        if (stockActual <= stockCritico) {
-            return NivelAlerta.CRITICO;
-        }
-        if (stockActual < stockMinimo) {
-            return NivelAlerta.BAJO;
-        }
-        return NivelAlerta.NORMAL;
+        StockConfig thresholds = new StockConfig();
+        thresholds.setMinimo(stockMinimo);
+        thresholds.setCritico(stockCritico);
+        return strategies.stream()
+                .filter(strategy -> strategy.matches(stockActual, thresholds))
+                .findFirst()
+                .map(StockAlertStrategy::level)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No existe una estrategia para el stock " + stockActual));
     }
 }

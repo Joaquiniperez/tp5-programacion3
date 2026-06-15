@@ -95,6 +95,26 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Maneja parÃ¡metros invÃ¡lidos retornando HTTP 400.
+     *
+     * @param ex excepciÃ³n de solicitud invÃ¡lida
+     * @param request peticiÃ³n web actual
+     * @return respuesta con estado 400
+     */
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRequest(InvalidRequestException ex,
+                                                               WebRequest request) {
+        log.warn("Solicitud invÃ¡lida: {}", ex.getMessage());
+        ErrorResponse error = ErrorResponse.of(
+                HttpStatus.BAD_REQUEST.value(),
+                "Solicitud invÃ¡lida",
+                ex.getMessage(),
+                extractPath(request)
+        );
+        return ResponseEntity.badRequest().body(error);
+    }
+
+    /**
      * Maneja errores de validación de Jakarta Bean Validation ({@code @Valid})
      * retornando HTTP 400 con los campos que fallaron la validación.
      *

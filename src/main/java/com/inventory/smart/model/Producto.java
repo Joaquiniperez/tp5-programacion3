@@ -4,50 +4,37 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Representa un producto dentro del inventario.
- * <p>
- * Clase mayormente inmutable: todos los campos son {@code final} excepto {@code stock},
- * que se modela con {@link AtomicInteger} para garantizar operaciones thread-safe
- * en un entorno concurrente. La relación con {@link Categoria} se establece por
- * composición a través de {@code categoriaId}, no por herencia.
- * </p>
+ * Producto del inventario compuesto por una {@link Categoria}.
  *
- * @author Docente de Programación III
+ * <p>El stock usa {@link AtomicInteger} para permitir actualizaciones atÃ³micas.</p>
+ *
+ * @author Docente de Programacion III
+ * @author Valentina Perez
  * @since 1.0
  */
 public class Producto {
 
-    /** Identificador único del producto. */
     private final Long id;
-
-    /** Nombre del producto. */
     private final String nombre;
-
-    /** Descripción detallada del producto. */
     private final String descripcion;
-
-    /** Precio unitario del producto. */
     private final double precio;
-
-    /** Stock actual del producto (thread-safe). */
     private final AtomicInteger stock;
-
-    /** Identificador de la categoría a la que pertenece (composición). */
-    private final Long categoriaId;
+    private final Categoria categoria;
 
     /**
-     * Construye un nuevo producto con todos sus atributos.
+     * Construye un producto.
      *
-     * @param id          identificador único (puede ser {@code null} para nuevos)
-     * @param nombre      nombre del producto
-     * @param descripcion descripción del producto
-     * @param precio      precio unitario
-     * @param stock       cantidad inicial en stock
-     * @param categoriaId identificador de la categoría asociada
-     * @throws NullPointerException si {@code nombre}, {@code descripcion} o {@code categoriaId} son {@code null}
-     * @throws IllegalArgumentException si {@code precio} o {@code stock} son negativos
+     * @param id identificador, nulo para productos nuevos
+     * @param nombre nombre del producto
+     * @param descripcion descripciÃ³n del producto
+     * @param precio precio unitario
+     * @param stock stock inicial
+     * @param categoria categorÃ­a asociada por composiciÃ³n
+     * @throws NullPointerException si nombre, descripciÃ³n o categorÃ­a son nulos
+     * @throws IllegalArgumentException si precio o stock son negativos
      */
-    public Producto(Long id, String nombre, String descripcion, double precio, int stock, Long categoriaId) {
+    public Producto(Long id, String nombre, String descripcion, double precio,
+                    int stock, Categoria categoria) {
         if (precio < 0) {
             throw new IllegalArgumentException("El precio no puede ser negativo");
         }
@@ -56,60 +43,48 @@ public class Producto {
         }
         this.id = id;
         this.nombre = Objects.requireNonNull(nombre, "El nombre no puede ser nulo");
-        this.descripcion = Objects.requireNonNull(descripcion, "La descripción no puede ser nula");
+        this.descripcion = Objects.requireNonNull(descripcion, "La descripciÃ³n no puede ser nula");
         this.precio = precio;
         this.stock = new AtomicInteger(stock);
-        this.categoriaId = Objects.requireNonNull(categoriaId, "La categoría no puede ser nula");
+        this.categoria = Objects.requireNonNull(categoria, "La categorÃ­a no puede ser nula");
     }
 
-    /**
-     * @return el identificador único del producto
-     */
+    /** @return identificador del producto */
     public Long getId() {
         return id;
     }
 
-    /**
-     * @return el nombre del producto
-     */
+    /** @return nombre del producto */
     public String getNombre() {
         return nombre;
     }
 
-    /**
-     * @return la descripción del producto
-     */
+    /** @return descripciÃ³n del producto */
     public String getDescripcion() {
         return descripcion;
     }
 
-    /**
-     * @return el precio unitario del producto
-     */
+    /** @return precio unitario */
     public double getPrecio() {
         return precio;
     }
 
-    /**
-     * @return la cantidad actual en stock (lectura atómica)
-     */
+    /** @return stock actual */
     public int getStock() {
         return stock.get();
     }
 
-    /**
-     * @return el identificador de la categoría asociada
-     */
-    public Long getCategoriaId() {
-        return categoriaId;
+    /** @return categorÃ­a asociada */
+    public Categoria getCategoria() {
+        return categoria;
     }
 
     /**
-     * Incrementa el stock en la cantidad indicada de forma atómica.
+     * Incrementa el stock atÃ³micamente.
      *
-     * @param cantidad unidades a agregar (debe ser positiva)
-     * @return el nuevo valor de stock
-     * @throws IllegalArgumentException si {@code cantidad} es negativa o cero
+     * @param cantidad unidades positivas a agregar
+     * @return nuevo stock
+     * @throws IllegalArgumentException si la cantidad no es positiva
      */
     public int incrementarStock(int cantidad) {
         if (cantidad <= 0) {
@@ -119,11 +94,11 @@ public class Producto {
     }
 
     /**
-     * Decrementa el stock en la cantidad indicada de forma atómica.
+     * Decrementa el stock mediante compare-and-set.
      *
-     * @param cantidad unidades a retirar (debe ser positiva)
-     * @return {@code true} si se pudo decrementar, {@code false} si el stock es insuficiente
-     * @throws IllegalArgumentException si {@code cantidad} es negativa o cero
+     * @param cantidad unidades positivas a retirar
+     * @return {@code true} si se descontÃ³; {@code false} si el stock era insuficiente
+     * @throws IllegalArgumentException si la cantidad no es positiva
      */
     public boolean decrementarStock(int cantidad) {
         if (cantidad <= 0) {
@@ -142,32 +117,32 @@ public class Producto {
     }
 
     /**
-     * Compara por igualdad basándose exclusivamente en el {@code id}.
+     * Compara productos por identificador.
      *
-     * @param o el objeto a comparar
-     * @return {@code true} si ambos tienen el mismo {@code id} no nulo
+     * @param object objeto a comparar
+     * @return {@code true} si ambos identificadores no nulos coinciden
      */
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Producto producto)) return false;
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        }
+        if (!(object instanceof Producto producto)) {
+            return false;
+        }
         return id != null && Objects.equals(id, producto.id);
     }
 
-    /**
-     * @return código hash basado en el {@code id}
-     */
+    /** @return hash basado en el identificador */
     @Override
     public int hashCode() {
         return Objects.hash(id);
     }
 
-    /**
-     * @return representación en cadena del producto
-     */
+    /** @return representaciÃ³n legible del producto */
     @Override
     public String toString() {
         return "Producto{id=" + id + ", nombre='" + nombre + "', precio=" + precio
-                + ", stock=" + stock.get() + ", categoriaId=" + categoriaId + "}";
+                + ", stock=" + stock.get() + ", categoria=" + categoria + "}";
     }
 }

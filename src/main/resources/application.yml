@@ -10,7 +10,14 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    enabled: true
     operationsSorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
 
 inventario:
   stock:

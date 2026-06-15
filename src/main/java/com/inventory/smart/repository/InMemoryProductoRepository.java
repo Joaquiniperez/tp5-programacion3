@@ -45,7 +45,7 @@ public class InMemoryProductoRepository extends GenericInMemoryRepository<Produc
     @Override
     protected Producto withId(Producto entity, Long id) {
         return new Producto(id, entity.getNombre(), entity.getDescripcion(),
-                entity.getPrecio(), entity.getStock(), entity.getCategoriaId());
+                entity.getPrecio(), entity.getStock(), entity.getCategoria());
     }
 
     /**
@@ -58,7 +58,7 @@ public class InMemoryProductoRepository extends GenericInMemoryRepository<Produc
     public List<Producto> findByCategoriaId(Long categoriaId) {
         log.debug("Buscando productos por categoriaId={}", categoriaId);
         return dataStore.values().stream()
-                .filter(p -> p.getCategoriaId().equals(categoriaId))
+                .filter(p -> p.getCategoria().getId().equals(categoriaId))
                 .collect(Collectors.toList());
     }
 
