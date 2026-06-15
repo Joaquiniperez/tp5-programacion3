@@ -28,7 +28,7 @@ class MovimientoServiceTest {
         productoRepository = new InMemoryProductoRepository();
         movimientoRepository = new InMemoryMovimientoRepository();
         producto = productoRepository.save(new Producto(
-                null, "Producto", "Producto de pruebas", 10.0, 10, categoria.getId()));
+                null, "Producto", "Producto de pruebas", 10.0, 10, categoria));
         service = new MovimientoServiceImpl(movimientoRepository, productoRepository);
     }
 

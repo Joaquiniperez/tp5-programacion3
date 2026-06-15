@@ -4,6 +4,7 @@ import com.inventory.smart.config.StockConfig;
 import com.inventory.smart.dto.DatasetPerformanceResponse;
 import com.inventory.smart.dto.OperationMetricResponse;
 import com.inventory.smart.dto.PerformanceReportResponse;
+import com.inventory.smart.model.Categoria;
 import com.inventory.smart.model.NivelAlerta;
 import com.inventory.smart.model.Producto;
 import com.inventory.smart.strategy.StockAlertStrategy;
@@ -79,7 +80,8 @@ public class PerformanceReportService {
                 () -> new ArrayList<>(dataset.byId().values()), "O(n)"));
         metrics.put("POST /api/productos", measure(() -> {
             long id = dataset.products().size() + 1L;
-            Producto created = new Producto(id, "Benchmark new", "Benchmark", 1.0, 20, 1L);
+            Categoria category = dataset.products().get(0).getCategoria();
+            Producto created = new Producto(id, "Benchmark new", "Benchmark", 1.0, 20, category);
             dataset.byId().put(id, created);
             return dataset.byId().remove(id);
         }, "O(1) amortized"));
@@ -132,6 +134,7 @@ public class PerformanceReportService {
     private BenchmarkDataset createDataset(int size) {
         Map<Long, Producto> byId = new ConcurrentHashMap<>(size);
         List<Producto> products = new ArrayList<>(size);
+        Categoria category = new Categoria(1L, "Benchmark", "Categoria de benchmark");
         for (long id = 1; id <= size; id++) {
             Producto product = new Producto(
                     id,
@@ -139,7 +142,7 @@ public class PerformanceReportService {
                     "Dataset de benchmark",
                     (id % 10_000) / 10.0,
                     (int) (id % 20),
-                    1L);
+                    category);
             byId.put(id, product);
             products.add(product);
         }

@@ -17,7 +17,7 @@ class CategoriaServiceTest {
         InMemoryCategoriaRepository categorias = new InMemoryCategoriaRepository();
         InMemoryProductoRepository productos = new InMemoryProductoRepository();
         Categoria categoria = categorias.save(new Categoria(null, "Activa", "Categoria con productos"));
-        productos.save(new Producto(null, "Producto", "Producto asociado", 5.0, 1, categoria.getId()));
+        productos.save(new Producto(null, "Producto", "Producto asociado", 5.0, 1, categoria));
         CategoriaService service = new CategoriaServiceImpl(categorias, productos);
 
         assertThrows(BusinessRuleException.class, () -> service.delete(categoria.getId()));

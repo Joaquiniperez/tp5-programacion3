@@ -2,7 +2,7 @@ package com.inventory.smart.service;
 
 import com.inventory.smart.dto.ProductoRequest;
 import com.inventory.smart.dto.ProductoResponse;
-import com.inventory.smart.exception.BusinessRuleException;
+import com.inventory.smart.exception.InvalidRequestException;
 import com.inventory.smart.exception.ResourceNotFoundException;
 import com.inventory.smart.model.Categoria;
 import com.inventory.smart.model.Producto;
@@ -80,7 +80,7 @@ public class ProductoServiceImpl implements ProductoService {
             var catOpt = categoriaRepository.findByNombre(categoria);
             if (catOpt.isPresent()) {
                 Long catId = catOpt.get().getId();
-                stream = stream.filter(p -> p.getCategoriaId().equals(catId));
+                stream = stream.filter(p -> p.getCategoria().getId().equals(catId));
             } else {
                 // Si la categoría no existe, retornar lista vacía
                 return List.of();
@@ -134,7 +134,7 @@ public class ProductoServiceImpl implements ProductoService {
                 request.descripcion(),
                 request.precio(),
                 request.stockInicial(),
-                request.categoriaId()
+                categoria
         );
 
         Producto saved = productoRepository.save(producto);
@@ -150,15 +150,14 @@ public class ProductoServiceImpl implements ProductoService {
         log.debug("update: id={}", id);
 
         // Validar que el producto existe
-        Producto existing = productoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Producto", id));
-
-        // Validar que la nueva categoría existe (si cambió)
-        if (!existing.getCategoriaId().equals(request.categoriaId())) {
-            if (!categoriaRepository.existsById(request.categoriaId())) {
-                throw new ResourceNotFoundException("Categoria", request.categoriaId());
-            }
+        if (!productoRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Producto", id);
         }
+
+        // Resolver la categoría que integrará el producto
+        Categoria categoria = categoriaRepository.findById(request.categoriaId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Categoria", request.categoriaId()));
 
         // Crear nuevo producto con los datos actualizados (inmutabilidad)
         Producto updated = new Producto(
@@ -167,7 +166,7 @@ public class ProductoServiceImpl implements ProductoService {
                 request.descripcion(),
                 request.precio(),
                 request.stockInicial(),
-                request.categoriaId()
+                categoria
         );
 
         Producto saved = productoRepository.save(updated);
@@ -195,7 +194,7 @@ public class ProductoServiceImpl implements ProductoService {
     public List<ProductoResponse> buscarPorNombre(String query) {
         log.debug("buscarPorNombre: query='{}'", query);
         if (query == null || query.isBlank()) {
-            throw new BusinessRuleException("El texto de busqueda no puede estar vacio");
+            throw new InvalidRequestException("El texto de busqueda no puede estar vacio");
         }
         return productoRepository.buscarPorNombre(query)
                 .stream()
@@ -240,15 +239,12 @@ public class ProductoServiceImpl implements ProductoService {
 
     /**
      * Convierte una entidad {@link Producto} a su DTO de respuesta {@link ProductoResponse},
-     * resolviendo el nombre de la categoría asociada.
+     * usando la categoría asociada por composición.
      *
      * @param producto la entidad producto
      * @return el DTO con los datos del producto y el nombre de su categoría
      */
     private ProductoResponse toResponse(Producto producto) {
-        String categoriaNombre = categoriaRepository.findById(producto.getCategoriaId())
-                .map(Categoria::getNombre)
-                .orElse("Desconocida");
-        return ProductoResponse.fromProducto(producto, categoriaNombre);
+        return ProductoResponse.fromProducto(producto);
     }
 }

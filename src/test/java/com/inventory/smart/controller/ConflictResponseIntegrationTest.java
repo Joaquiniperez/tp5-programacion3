@@ -37,7 +37,7 @@ class ConflictResponseIntegrationTest {
         Categoria categoria = categoriaRepository.save(
                 new Categoria(null, "Conflictos", "Categoria para conflictos"));
         Producto producto = productoRepository.save(
-                new Producto(null, "Limitado", "Producto con poco stock", 1.0, 1, categoria.getId()));
+                new Producto(null, "Limitado", "Producto con poco stock", 1.0, 1, categoria));
         HttpClient client = HttpClient.newHttpClient();
 
         HttpRequest movimiento = HttpRequest.newBuilder(uri("/api/movimientos"))
@@ -53,6 +53,17 @@ class ConflictResponseIntegrationTest {
 
         assertEquals(409, client.send(movimiento, HttpResponse.BodyHandlers.discarding()).statusCode());
         assertEquals(409, client.send(eliminarCategoria, HttpResponse.BodyHandlers.discarding()).statusCode());
+    }
+
+    @Test
+    void devuelve400ParaBusquedaVacia() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(uri("/api/productos/buscar?q="))
+                .GET()
+                .build();
+
+        assertEquals(400, HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.discarding())
+                .statusCode());
     }
 
     private URI uri(String path) {

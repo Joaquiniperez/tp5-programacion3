@@ -70,6 +70,7 @@ public interface ProductoService {
      *
      * @param query texto de búsqueda
      * @return lista de productos que coinciden
+     * @throws com.inventory.smart.exception.InvalidRequestException si el texto está vacío
      */
     List<ProductoResponse> buscarPorNombre(String query);
 
